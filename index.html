@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スケッチ → 3D キーホルダー</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <h1>✏️ スケッチ → 3D キーホルダー</h1>
+  <nav>
+    <button data-step="1" class="active">① 形を選ぶ・取り込み</button>
+    <button data-step="2" disabled>② 線の修正</button>
+    <button data-step="3" disabled>③ 3D・書き出し</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ① 取り込み -->
+  <section id="step1" class="step active">
+    <aside>
+      <p>テンプレートから始める</p>
+      <div class="templates">
+        <button class="btn" data-template="circle">丸</button>
+        <button class="btn" data-template="square">四角</button>
+        <button class="btn" data-template="triangle">三角</button>
+        <button class="btn" data-template="cat">猫</button>
+        <button class="btn" data-template="bear">くま</button>
+      </div>
+      <hr>
+      <p><a href="youshi/youshi_hagaki.pdf" target="_blank">専用用紙(はがき)</a>に<b>太めの黒いペン</b>で描いて、4つのマーカーがすべて写るように撮ってください。</p>
+      <label class="btn primary">📷 写真を撮る・選ぶ
+        <input type="file" id="file" accept="image/*" capture="environment" hidden>
+      </label>
+      <button class="btn" id="webcam">🎥 Web カメラで撮る</button>
+      <p id="sheetStatus" role="status"></p>
+      <div id="cropTools" hidden>
+        <hr>
+        <p>4つの丸を、紙(または絵)の角に合わせてください。</p>
+        <button class="btn" id="rotate">↻ 90° 回転</button>
+        <button class="btn primary" id="apply">この範囲を取り込む →</button>
+      </div>
+    </aside>
+    <div class="stage"><canvas id="photo"></canvas></div>
+  </section>
+
+  <!-- ② 線の修正 -->
+  <section id="step2" class="step">
+    <aside>
+      <div class="row">
+        <button class="btn" id="undo">↶ 戻す</button>
+        <button class="btn" id="redo">↷ 進む</button>
+      </div>
+      <div class="tools">
+        <button class="tool active" data-tool="pen">🖊 ペン</button>
+        <button class="tool" data-tool="erase">🧽 消しゴム</button>
+        <button class="tool" data-tool="fill">🪣 塗りつぶし</button>
+        <button class="tool" data-tool="ring">🔗 リング位置</button>
+      </div>
+      <p id="editNote" role="status"></p>
+      <button class="btn" id="turn">↻ 180°回転</button>
+      <p>ゴミや汚れは消しゴムで消してください。</p>
+      <label>ペン・消しゴムの太さ <output></output><input type="range" id="brush" min="1" max="10" step="1" value="2"></label>
+      <button class="btn" id="ringAuto">リング位置を自動にする</button>
+      <hr>
+      <label>線の認識感度 <output></output><input type="range" id="sens" min="0" max="100" value="50"></label>
+      <label>隙間の自動補修 <output></output><input type="range" id="gap" min="0" max="15" value="0"></label>
+      <label class="check"><input type="checkbox" id="showPhoto" checked> 元の写真を薄く表示</label>
+      <button class="btn primary" id="to3d">3D にする →</button>
+    </aside>
+    <div class="stage"><canvas id="edit"></canvas></div>
+  </section>
+
+  <!-- ③ 3D -->
+  <section id="step3" class="step">
+    <aside>
+      <label class="check"><input type="checkbox" id="useBase" checked> 土台をつける(おすすめ)</label>
+      <label>大きさ(長い辺) <output data-unit="mm"></output><input type="range" id="size" min="25" max="100" value="50"></label>
+      <label>土台の厚み <output data-unit="mm"></output><input type="range" id="base" min="1" max="6" step="0.5" value="2"></label>
+      <label>線の盛り上がり <output data-unit="mm"></output><input type="range" id="height" min="0.5" max="6" step="0.5" value="2"></label>
+      <label>土台のふち <output data-unit="mm"></output><input type="range" id="margin" min="0.5" max="8" step="0.5" value="2.5"></label>
+      <label>線を太らせる <output data-unit="mm"></output><input type="range" id="thicken" min="0" max="1.5" step="0.1" value="0"></label>
+      <label>穴の直径 <output data-unit="mm"></output><input type="range" id="hole" min="2" max="8" step="0.5" value="4"></label>
+      <label>リングの幅 <output data-unit="mm"></output><input type="range" id="rim" min="1.5" max="5" step="0.5" value="2.5"></label>
+      <div id="info" role="status"></div>
+      <button class="btn primary" id="download" disabled>⬇ STL を保存</button>
+    </aside>
+    <div class="stage" id="view"></div>
+  </section>
+</main>
+
+<dialog id="camDialog">
+  <p>はがきは<b>横向き</b>に置くと大きく写せます(向きは自動で直ります)。</p>
+  <div class="camera">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
+  <p id="camStatus" role="status"></p>
+  <label class="check"><input type="checkbox" id="autoShot" checked> 4つ読めたら自動で撮影</label>
+  <div class="row">
+    <button class="btn" id="camClose">閉じる</button>
+    <button class="btn primary" id="shutter">📸 撮影</button>
+  </div>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

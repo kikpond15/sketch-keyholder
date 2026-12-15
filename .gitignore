@@ -1,0 +1,12 @@
+# このフォルダの他の資料を公開しないよう、アプリのファイルだけを許可する
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/style.css
+!/package.json
+!/js/
+!/test/
+!/youshi/
+.DS_Store
+__pycache__/
