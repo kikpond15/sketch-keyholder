@@ -3,7 +3,16 @@
 紙に太い線で描いた絵を撮影して、3D プリント用のキーホルダー(STL)にする Web アプリです。
 処理はすべてブラウザ内で行い、写真はどこにも送信しません。
 
-## 起動
+## 公開版
+
+インストールせずに、ブラウザから使えます。
+
+- アプリ: https://kikpond15.github.io/sketch-keyholder/
+- 専用はがき用紙(PDF): https://kikpond15.github.io/sketch-keyholder/youshi/youshi_hagaki.pdf
+
+GitHub Pages で `main` ブランチのルートを配信しています。`main` に push すると、数分で公開版に反映されます。
+
+## 手元の PC で起動
 
 ```bash
 npm start
@@ -35,7 +44,7 @@ npm start
 
 ## 参加者のスマホ・タブレットで使う場合
 
-このフォルダ一式を HTTPS の静的ホスティング(GitHub Pages など)に置きます。
+上の公開版を開きます(Web カメラは HTTPS でのみ使えます)。
 `npm start` のサーバーは、この PC の外から使うことを想定していません。
 
 ## テスト
